@@ -1,0 +1,75 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ post.post_title }} - Blog System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                {% if post.post_image %}
+                    <img src="{{ post.post_image.url }}" class="card-img-top" alt="{{ post.post_title }}" 
+                         style="max-height: 400px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <div class="mb-3">
+                        <span class="badge bg-primary">{{ post.post_category.name }}</span>
+                        <small class="text-muted ms-2">
+                            <i class="far fa-calendar"></i> {{ post.published_date|date:"F d, Y" }}
+                        </small>
+                        {% if post.author %}
+                            <small class="text-muted ms-2">
+                                <i class="far fa-user"></i> {{ post.author.username }}
+                            </small>
+                        {% endif %}
+                    </div>
+                    <h1 class="card-title">{{ post.post_title }}</h1>
+                    {% if post.post_short %}
+                        <p class="lead text-muted">{{ post.post_short }}</p>
+                    {% endif %}
+                    <hr>
+                    <div class="post-content">
+                        {{ post.post_content|safe }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Posts -->
+            {% if related_posts %}
+                <div class="mt-5">
+                    <h4>Related Posts</h4>
+                    <div class="row">
+                        {% for related in related_posts %}
+                            <div class="col-md-4">
+                                <div class="card mb-3">
+                                    {% if related.post_image %}
+                                        <img src="{{ related.post_image.url }}" class="card-img-top" 
+                                             alt="{{ related.post_title }}" style="height: 150px; object-fit: cover;">
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ related.post_title }}</h6>
+                                        <a href="{% url 'blog:post_detail' related.pk %}" class="btn btn-sm btn-primary">
+                                            Read More
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="mt-3">
+                <a href="{% url 'blog:index' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'blog:post_edit' post.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit Post
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

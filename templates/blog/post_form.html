@@ -1,0 +1,111 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ action }} Post - Blog System{% endblock %}
+
+{% block extra_css %}
+{{ form.media.css }}
+<style>
+    .ck-editor__editable {
+        min-height: 300px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-{% if action == 'Create' %}plus{% else %}edit{% endif %}"></i> 
+                        {{ action }} Post
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.post_category.id_for_label }}" class="form-label">Category *</label>
+                            {{ form.post_category }}
+                            {% if form.post_category.errors %}
+                                <div class="text-danger small">{{ form.post_category.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.post_title.id_for_label }}" class="form-label">Title *</label>
+                            {{ form.post_title }}
+                            {% if form.post_title.errors %}
+                                <div class="text-danger small">{{ form.post_title.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Maximum 60 characters</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.post_short.id_for_label }}" class="form-label">Short Description</label>
+                            {{ form.post_short }}
+                            {% if form.post_short.errors %}
+                                <div class="text-danger small">{{ form.post_short.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Maximum 100 characters</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.post_content.id_for_label }}" class="form-label">Content</label>
+                            {{ form.post_content }}
+                            {% if form.post_content.errors %}
+                                <div class="text-danger small">{{ form.post_content.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Use the editor toolbar to format your content</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.post_image.id_for_label }}" class="form-label">Post Image</label>
+                            {{ form.post_image }}
+                            {% if form.post_image.errors %}
+                                <div class="text-danger small">{{ form.post_image.errors }}</div>
+                            {% endif %}
+                            {% if post.post_image %}
+                                <div class="mt-2">
+                                    <img src="{{ post.post_image.url }}" alt="{{ post.post_title }}" 
+                                         class="img-thumbnail" style="max-width: 200px;">
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Maximum file size: 5MB</small>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.is_published }}
+                            <label class="form-check-label" for="{{ form.is_published.id_for_label }}">
+                                Publish this post immediately
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Save Post
+                                </button>
+                                <a href="{% url 'blog:dashboard' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left"></i> dashboard
+                                </a>
+                            </div>
+                            {% if action == 'Edit' %}
+                                <a href="{% url 'blog:post_delete' post.pk %}" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ form.media.js }}
+{% endblock %}

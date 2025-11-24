@@ -1,0 +1,114 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Home - Blog System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero Section -->
+    <div class="jumbotron bg-white p-5 rounded mb-4">
+        <h1 class="display-4">Welcome to Our Blog!</h1>
+        <p class="lead">Discover amazing articles and stories from our writers.</p>
+        <hr class="my-4">
+        <p>Explore various categories and find content that interests you.</p>
+        {% if not user.is_authenticated %}
+            <a class="btn btn-primary btn-lg" href="{% url 'blog:login' %}" role="button">
+                <i class="fas fa-sign-in-alt"></i> Admin Login
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="d-flex">
+                <input type="text" name="search" class="form-control me-2" 
+                       placeholder="Search posts..." value="{{ search_query }}">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </form>
+        </div>
+        <div class="col-md-4">
+            <select class="form-select" onchange="window.location.href=this.value">
+                <option value="{% url 'blog:index' %}">All Categories</option>
+                {% for category in categories %}
+                    <option value="?category={{ category.slug }}" 
+                            {% if selected_category == category.slug %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Posts Grid -->
+    <div class="row">
+        {% for post in page_obj %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if post.post_image %}
+                        <img src="{{ post.post_image.url }}" class="post-image" alt="{{ post.post_title }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge bg-primary mb-2">{{ post.post_category.name }}</span>
+                        <h5 class="card-title">{{ post.post_title }}</h5>
+                        <p class="card-text text-muted">{{ post.post_short|default:"No description available" }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="far fa-calendar"></i> {{ post.published_date|date:"M d, Y" }}
+                            </small>
+                            <a href="{% url 'blog:post_detail' post.pk %}" class="btn btn-sm btn-primary">
+                                Read More <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i> No posts found. 
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'blog:post_create' %}" class="alert-link">Create your first post!</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}
